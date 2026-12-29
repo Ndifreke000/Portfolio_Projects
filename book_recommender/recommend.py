@@ -6,6 +6,7 @@
 import argparse
 import difflib
 import html
+import shutil
 import sys
 import urllib.request
 import zipfile
@@ -25,7 +26,10 @@ def load(path=DATA_FILE):
         print(f'Downloading {DATA_URL}', file=sys.stderr)
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix('.part')
-        urllib.request.urlretrieve(DATA_URL, part)
+        # The server refuses Python's default client name, so the script gives its own.
+        request = urllib.request.Request(DATA_URL, headers={'User-Agent': 'book-recommender-script'})
+        with urllib.request.urlopen(request, timeout=60) as response, open(part, 'wb') as f:
+            shutil.copyfileobj(response, f)
         part.replace(path)
     options = dict(encoding='ISO-8859-1', sep=';', header=0)
     with zipfile.ZipFile(path) as z:
